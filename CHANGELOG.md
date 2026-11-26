@@ -4,6 +4,7 @@
 
 - Fixed an issue where Signifier's Fading Star buff had the wrong tooltip.
 - Fixed an issue where Phantom Drive upgrade had the wrong tooltip name.
+- Fixed an issue where Warp in Blood Hunter had the wrong tooltip name.
 
 yeah.
 
