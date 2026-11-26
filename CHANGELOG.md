@@ -1,5 +1,11 @@
 # Changelog
 
+## 11/26/2026
+
+- Added `-damagestats` command to enable showing damage done during fights.
+  - Can also be toggled from the settings menu.
+  - Has persistence.
+
 ## 11/1/2026
 
 - Fixed an issue where Swann's Wraiths could not cloak.
@@ -27,8 +33,8 @@ Apparently I didn't do enough research into SC1 names.
 
 Ghost change reverts from 5.0.17.
 
-- Reworked Colossus (and variants) life from 200 to 250.
-- Reworked Colossus (and variants) shield from 150 to 100.
+- Increased Colossus (and variants) life from 200 to 250.
+- Decreased Colossus (and variants) shield from 150 to 100.
 - Increased Colossus (and variants) attack range from 6 to 7.
 - Decreased Extended Thermal Lance attack range bonus from 3 to 2.
 - Increased attack speed of Colossus (and variants) from 1.65 to 1.5.

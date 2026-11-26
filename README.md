@@ -268,8 +268,8 @@ Queens typically aren't built, so some buffs help. Won't cast efficiently but do
 - Increased Guardian Shield duration from 15 to 18 seconds.
 - Increased Guardian Shield radius from 4 to 4.5.
 - Removed Light attribute from Sentry.
-- Reworked Colossus (and variants) life from 200 to 250.
-- Reworked Colossus (and variants) shield from 150 to 100.
+- Increased Colossus (and variants) life from 200 to 250.
+- Decreased Colossus (and variants) shield from 150 to 100.
 - Increased Colossus (and variants) attack range from 6 to 7.
 - Decreased Extended Thermal Lance attack range bonus from 3 to 2.
 - Increased attack speed of Colossus (and variants) from 1.65 to 1.5.
@@ -2792,7 +2792,7 @@ Just like Artanis's Resurgence from the LotV campaign.
 - Buffed Cannonball's Redline Power Cells attack damage increase from 3 to 6 per stack.
 - Reduced Cannonball's Redline Power Cells max stacks from 20 to 10.
 
-Cannonball is a menance when this gear is stacked, unfortunately he struggles to get there. This should make him more reliable.
+Cannonball is a menace when this gear is stacked, unfortunately he struggles to get there. This should make him more reliable.
 
 - Buffed Cannonball's weapon attack to deal cone splash damage in a small area.
 

@@ -45,11 +45,15 @@ void lib74A68E34_InitVariables () {
     lib74A68E34_gv_uISettingsHotsCD = c_invalidDialogControlId;
     lib74A68E34_gv_uISettingsCDText = c_invalidDialogControlId;
     lib74A68E34_gv_uISettingsAllyResources = c_invalidDialogControlId;
+    lib74A68E34_gv_uISettingsDamageStat = c_invalidDialogControlId;
     lib74A68E34_gv_uISettingsOKButton = c_invalidDialogControlId;
     lib74A68E34_gv_productionPanel_PlayerGroup = PlayerGroupEmpty();
     lib74A68E34_gv_hotsCD_PlayerGroup = PlayerGroupEmpty();
     lib74A68E34_gv_cDText_PlayerGroup = PlayerGroupEmpty();
     lib74A68E34_gv_allyResources_PlayerGroup = PlayerGroupEmpty();
+    lib74A68E34_gv_damageStat_PlayerGroup = PlayerGroupEmpty();
+    lib74A68E34_gv_wM_DamageStat_TimerEncounter = TimerCreate();
+    lib74A68E34_gv_wM_DamageStat_TimerUI = TimerCreate();
     lib74A68E34_gv_difficultySelectDialog = c_invalidDialogId;
     lib74A68E34_gv_difficultySelectPulldown = c_invalidDialogControlId;
     lib74A68E34_gv_commanderRandomDialog = c_invalidDialogId;
@@ -121,6 +125,7 @@ void lib74A68E34_InitVariables () {
 //--------------------------------------------------------------------------------------------------
 include "TriggerLibs/Tactical/TacticalAILuna"
 include "TriggerLibs/cursor_cooldown"
+include "TriggerLibs/damage_stat"
 
 //--------------------------------------------------------------------------------------------------
 // Custom Script: ApplyVoicePack
@@ -317,6 +322,10 @@ bool auto_lib74A68E34_gf_UILoadBank_TriggerFunc (bool testConds, bool runActions
         lib74A68E34_gf_AllyResourcesToggle(lp_player);
     }
 
+    if ((BankValueGetAsFlag(libCOOC_gv_cC_CoopBank[lp_player], lib74A68E34_gv_lUNA_BANK_SECTION, lib74A68E34_gv_dAMAGE_STAT_BANK) == true)) {
+        lib74A68E34_gf_DamageStatToggle(lp_player);
+    }
+
     return true;
 }
 
@@ -333,7 +342,7 @@ void lib74A68E34_gf_UISettingsCreate () {
         return ;
     }
 
-    DialogCreate(400, 260, c_anchorBottomLeft, 0, 350, true);
+    DialogCreate(400, 300, c_anchorBottomLeft, 0, 350, true);
     lib74A68E34_gv_uISettingsDialog = DialogLastCreated();
     libNtve_gf_CreateDialogItemLabel(DialogLastCreated(), 300, 50, c_anchorTopLeft, 40, 40, StringExternal("Param/Value/lib_74A68E34_4DF063E9"), ColorWithAlpha(0,0,0,0), false, 2.0);
     libNtve_gf_CreateDialogItemCheckBox(DialogLastCreated(), 40, 40, c_anchorTopRight, 40, 30, StringExternal("Param/Value/lib_74A68E34_1068DFD7"), false);
@@ -350,6 +359,9 @@ void lib74A68E34_gf_UISettingsCreate () {
     libNtve_gf_CreateDialogItemLabel(DialogLastCreated(), 300, 50, c_anchorTopLeft, 40, 200, StringExternal("Param/Value/lib_74A68E34_F31253AA"), ColorWithAlpha(0,0,0,0), false, 2.0);
     libNtve_gf_CreateDialogItemCheckBox(DialogLastCreated(), 40, 40, c_anchorTopRight, 40, 190, StringExternal("Param/Value/lib_74A68E34_A0B9AF19"), false);
     lib74A68E34_gv_uISettingsAllyResources = DialogControlLastCreated();
+    libNtve_gf_CreateDialogItemLabel(DialogLastCreated(), 300, 50, c_anchorTopLeft, 40, 240, StringExternal("Param/Value/lib_74A68E34_E0AE207A"), ColorWithAlpha(0,0,0,0), false, 2.0);
+    libNtve_gf_CreateDialogItemCheckBox(DialogLastCreated(), 40, 40, c_anchorTopRight, 40, 230, StringExternal("Param/Value/lib_74A68E34_CE560569"), false);
+    lib74A68E34_gv_uISettingsDamageStat = DialogControlLastCreated();
     libNtve_gf_CreateDialogItemButton(lib74A68E34_gv_uISettingsDialog, 40, 40, c_anchorTopRight, 5, 5, StringToText(""), StringToText("X"), "");
     lib74A68E34_gv_uISettingsOKButton = DialogControlLastCreated();
 }
@@ -507,6 +519,128 @@ void lib74A68E34_gf_AllyResourcesToggle (int lp_player) {
         PlayerGroupRemove(lib74A68E34_gv_allyResources_PlayerGroup, lp_player);
         DialogControlSetVisible(lv_panel, PlayerGroupSingle(lp_player), false);
     }
+}
+
+void lib74A68E34_gf_DamageStatToggle (int lp_player) {
+    // Automatic Variable Declarations
+    // Implementation
+    if ((PlayerGroupHasPlayer(lib74A68E34_gv_damageStat_PlayerGroup, lp_player) == false)) {
+        PlayerGroupAdd(lib74A68E34_gv_damageStat_PlayerGroup, lp_player);
+    }
+    else {
+        PlayerGroupRemove(lib74A68E34_gv_damageStat_PlayerGroup, lp_player);
+    }
+}
+
+void lib74A68E34_gf_WM_DamageStat_SortEncounter () {
+    // Variable Declarations
+    int lv_i;
+    string lv_temp_unit;
+    fixed lv_temp_damage;
+    bool lv_swapped;
+
+    // Automatic Variable Declarations
+    const int auto5AC8DAB1_ae = lib74A68E34_gv_wMC_DamageStat_UnitTypeCount;
+    const int auto5AC8DAB1_ai = 1;
+
+    // Variable Initialization
+
+    // Implementation
+    do {
+        lv_swapped = false;
+        lv_i = 2;
+        for ( ; ( (auto5AC8DAB1_ai >= 0 && lv_i <= auto5AC8DAB1_ae) || (auto5AC8DAB1_ai < 0 && lv_i >= auto5AC8DAB1_ae) ) ; lv_i += auto5AC8DAB1_ai ) {
+            if ((lib74A68E34_gv_wM_DamageStat_Encounter[lv_i].lv_unitType == null)) {
+                break;
+            }
+
+            if ((lib74A68E34_gv_wM_DamageStat_Encounter[(lv_i - 1)].lv_damage < lib74A68E34_gv_wM_DamageStat_Encounter[lv_i].lv_damage)) {
+                lv_temp_unit = lib74A68E34_gv_wM_DamageStat_Encounter[lv_i].lv_unitType;
+                lv_temp_damage = lib74A68E34_gv_wM_DamageStat_Encounter[lv_i].lv_damage;
+                lib74A68E34_gv_wM_DamageStat_Encounter[lv_i].lv_unitType = lib74A68E34_gv_wM_DamageStat_Encounter[(lv_i - 1)].lv_unitType;
+                lib74A68E34_gv_wM_DamageStat_Encounter[lv_i].lv_damage = lib74A68E34_gv_wM_DamageStat_Encounter[(lv_i - 1)].lv_damage;
+                lib74A68E34_gv_wM_DamageStat_Encounter[(lv_i - 1)].lv_unitType = lv_temp_unit;
+                lib74A68E34_gv_wM_DamageStat_Encounter[(lv_i - 1)].lv_damage = lv_temp_damage;
+                lv_swapped = true;
+            }
+
+        }
+    }while ((lv_swapped == true));
+}
+
+bool lib74A68E34_gf_WM_DamageStat_ShouldDisplayEncounter () {
+    // Automatic Variable Declarations
+    // Implementation
+    return true;
+}
+
+string lib74A68E34_gf_WM_DamageStat_LeaderAlias (string lp_unitType) {
+    // Automatic Variable Declarations
+    // Implementation
+    return (CatalogFieldValueGet(c_gameCatalogUnit, lp_unitType, "LeaderAlias", c_playerAny));
+}
+
+fixed lib74A68E34_gf_TotalDamageDealtbyUnitType (string lp_unit) {
+    // Variable Declarations
+    string lv_leader;
+
+    // Automatic Variable Declarations
+    const int autoD0486F8F_ae = lib74A68E34_gv_wMC_DamageStat_UnitTypeCount;
+    int autoD0486F8F_var;
+
+    // Variable Initialization
+    lv_leader = lib74A68E34_gf_WM_DamageStat_LeaderAlias(lp_unit);
+
+    // Implementation
+    autoD0486F8F_var = 1;
+    for ( ; autoD0486F8F_var <= autoD0486F8F_ae; autoD0486F8F_var += 1 ) {
+        if ((lib74A68E34_gv_wM_DamageStat_Total[autoD0486F8F_var].lv_unitType == lv_leader)) {
+            return lib74A68E34_gv_wM_DamageStat_Total[autoD0486F8F_var].lv_damage;
+        }
+
+    }
+    return 0.0;
+}
+
+fixed lib74A68E34_gf_TotalDamageDealt () {
+    // Variable Declarations
+    fixed lv_damage;
+
+    // Automatic Variable Declarations
+    const int auto42A504A9_ae = lib74A68E34_gv_wMC_DamageStat_UnitTypeCount;
+    int auto42A504A9_var;
+
+    // Variable Initialization
+
+    // Implementation
+    auto42A504A9_var = 1;
+    for ( ; auto42A504A9_var <= auto42A504A9_ae; auto42A504A9_var += 1 ) {
+        lv_damage += lib74A68E34_gv_wM_DamageStat_Total[auto42A504A9_var].lv_damage;
+    }
+    return lv_damage;
+}
+
+string lib74A68E34_gf_MostDamageDealtUnitType () {
+    // Variable Declarations
+    string lv_unit;
+    fixed lv_damage;
+
+    // Automatic Variable Declarations
+    const int auto6A6C4267_ae = lib74A68E34_gv_wMC_DamageStat_UnitTypeCount;
+    int auto6A6C4267_var;
+
+    // Variable Initialization
+
+    // Implementation
+    auto6A6C4267_var = 1;
+    for ( ; auto6A6C4267_var <= auto6A6C4267_ae; auto6A6C4267_var += 1 ) {
+        if ((lib74A68E34_gv_wM_DamageStat_Total[auto6A6C4267_var].lv_damage > lv_damage)) {
+            lv_damage = lib74A68E34_gv_wM_DamageStat_Total[auto6A6C4267_var].lv_damage;
+            lv_unit = lib74A68E34_gv_wM_DamageStat_Total[auto6A6C4267_var].lv_unitType;
+        }
+
+    }
+    return lv_unit;
 }
 
 string lib74A68E34_gf_LogGetSourceUnit (string lp_unitType) {
@@ -5455,6 +5589,12 @@ bool lib74A68E34_gt_UISettingsDisplay_Func (bool testConds, bool runActions) {
     else {
         libNtve_gf_SetDialogItemChecked(lib74A68E34_gv_uISettingsAllyResources, false, PlayerGroupSingle(EventPlayer()));
     }
+    if ((PlayerGroupHasPlayer(lib74A68E34_gv_damageStat_PlayerGroup, EventPlayer()) == true)) {
+        libNtve_gf_SetDialogItemChecked(lib74A68E34_gv_uISettingsDamageStat, true, PlayerGroupSingle(EventPlayer()));
+    }
+    else {
+        libNtve_gf_SetDialogItemChecked(lib74A68E34_gv_uISettingsDamageStat, false, PlayerGroupSingle(EventPlayer()));
+    }
     DialogSetVisible(lib74A68E34_gv_uISettingsDialog, PlayerGroupSingle(EventPlayer()), true);
     TriggerEnable(lib74A68E34_gt_UISettingsCheck, true);
     return true;
@@ -5490,6 +5630,7 @@ bool lib74A68E34_gt_UISettingsOK_Func (bool testConds, bool runActions) {
     BankValueSetFromFlag(libCOOC_gv_cC_CoopBank[EventPlayer()], lib74A68E34_gv_lUNA_BANK_SECTION, lib74A68E34_gv_hOTS_CD_BANK, PlayerGroupHasPlayer(lib74A68E34_gv_hotsCD_PlayerGroup, EventPlayer()));
     BankValueSetFromFlag(libCOOC_gv_cC_CoopBank[EventPlayer()], lib74A68E34_gv_lUNA_BANK_SECTION, lib74A68E34_gv_cD_TEXT_BANK, PlayerGroupHasPlayer(lib74A68E34_gv_cDText_PlayerGroup, EventPlayer()));
     BankValueSetFromFlag(libCOOC_gv_cC_CoopBank[EventPlayer()], lib74A68E34_gv_lUNA_BANK_SECTION, lib74A68E34_gv_aLLY_RESOURCES_BANK, PlayerGroupHasPlayer(lib74A68E34_gv_allyResources_PlayerGroup, EventPlayer()));
+    BankValueSetFromFlag(libCOOC_gv_cC_CoopBank[EventPlayer()], lib74A68E34_gv_lUNA_BANK_SECTION, lib74A68E34_gv_dAMAGE_STAT_BANK, PlayerGroupHasPlayer(lib74A68E34_gv_damageStat_PlayerGroup, EventPlayer()));
     BankSave(libCOOC_gv_cC_CoopBank[EventPlayer()]);
     return true;
 }
@@ -5540,6 +5681,12 @@ bool lib74A68E34_gt_UISettingsCheck_Func (bool testConds, bool runActions) {
     else if (auto7B6A8238_val == lib74A68E34_gv_uISettingsAllyResources) {
         if ((libNtve_gf_DialogItemIsChecked(lib74A68E34_gv_uISettingsAllyResources, EventPlayer()) != PlayerGroupHasPlayer(lib74A68E34_gv_allyResources_PlayerGroup, EventPlayer()))) {
             lib74A68E34_gf_AllyResourcesToggle(EventPlayer());
+        }
+
+    }
+    else if (auto7B6A8238_val == lib74A68E34_gv_uISettingsDamageStat) {
+        if ((libNtve_gf_DialogItemIsChecked(lib74A68E34_gv_uISettingsDamageStat, EventPlayer()) != PlayerGroupHasPlayer(lib74A68E34_gv_damageStat_PlayerGroup, EventPlayer()))) {
+            lib74A68E34_gf_DamageStatToggle(EventPlayer());
         }
 
     }
@@ -5754,6 +5901,177 @@ bool lib74A68E34_gt_AllyResourcesCommand_Func (bool testConds, bool runActions) 
 void lib74A68E34_gt_AllyResourcesCommand_Init () {
     lib74A68E34_gt_AllyResourcesCommand = TriggerCreate("lib74A68E34_gt_AllyResourcesCommand_Func");
     TriggerAddEventChatMessage(lib74A68E34_gt_AllyResourcesCommand, c_playerAny, "-allyresources", false);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Trigger: DamageStatCommand
+//--------------------------------------------------------------------------------------------------
+bool lib74A68E34_gt_DamageStatCommand_Func (bool testConds, bool runActions) {
+    // Automatic Variable Declarations
+    // Actions
+    if (!runActions) {
+        return true;
+    }
+
+    lib74A68E34_gf_DamageStatToggle(EventPlayer());
+    BankValueSetFromFlag(libCOOC_gv_cC_CoopBank[EventPlayer()], lib74A68E34_gv_lUNA_BANK_SECTION, lib74A68E34_gv_dAMAGE_STAT_BANK, PlayerGroupHasPlayer(lib74A68E34_gv_damageStat_PlayerGroup, EventPlayer()));
+    BankSave(libCOOC_gv_cC_CoopBank[EventPlayer()]);
+    if ((PlayerGroupHasPlayer(lib74A68E34_gv_cDText_PlayerGroup, EventPlayer()) == true)) {
+        UIDisplayMessage(PlayerGroupSingle(EventPlayer()), c_messageAreaSubtitle, StringExternal("Param/Value/lib_74A68E34_402BF766"));
+    }
+    else {
+        UIDisplayMessage(PlayerGroupSingle(EventPlayer()), c_messageAreaSubtitle, StringExternal("Param/Value/lib_74A68E34_1305296F"));
+    }
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
+void lib74A68E34_gt_DamageStatCommand_Init () {
+    lib74A68E34_gt_DamageStatCommand = TriggerCreate("lib74A68E34_gt_DamageStatCommand_Func");
+    TriggerAddEventChatMessage(lib74A68E34_gt_DamageStatCommand, c_playerAny, "-damagestats", false);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Trigger: WM_DamageStat_UnitTakesDamage
+//--------------------------------------------------------------------------------------------------
+bool lib74A68E34_gt_WM_DamageStat_UnitTakesDamage_Func (bool testConds, bool runActions) {
+    // Variable Declarations
+    unit lv_source;
+    string lv_sourceType;
+    bool lv_totalModified;
+    bool lv_encounterModified;
+
+    // Automatic Variable Declarations
+    const int auto8CFF0CFC_ae = lib74A68E34_gv_wMC_DamageStat_UnitTypeCount;
+    int auto8CFF0CFC_var;
+
+    // Variable Initialization
+    lv_source = EventUnitDamageSourceUnit();
+
+    // Conditions
+    if (testConds) {
+        if (!((PlayerGroupHasPlayer(libCOOC_gf_CommanderPlayers(), EventUnitDamageSourcePlayer()) == true))) {
+            return false;
+        }
+
+        if (!((PlayerGroupHasPlayer(libCOOC_gf_CommanderPlayers(), EventPlayer()) == false))) {
+            return false;
+        }
+
+        if (!((lv_source != null))) {
+            return false;
+        }
+    }
+
+    // Actions
+    if (!runActions) {
+        return true;
+    }
+
+    lv_sourceType = lib74A68E34_gf_WM_DamageStat_LeaderAlias(UnitGetType(lv_source));
+    TimerStart(lib74A68E34_gv_wM_DamageStat_TimerEncounter, 5.0, false, c_timeGame);
+    if ((TimerGetRemaining(lib74A68E34_gv_wM_DamageStat_TimerUI) <= 0.0)) {
+        TimerStart(lib74A68E34_gv_wM_DamageStat_TimerUI, 0.2, false, c_timeReal);
+    }
+
+    TriggerEnable(lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic, true);
+    auto8CFF0CFC_var = 1;
+    for ( ; auto8CFF0CFC_var <= auto8CFF0CFC_ae; auto8CFF0CFC_var += 1 ) {
+        if ((lv_totalModified == false) && ((lib74A68E34_gv_wM_DamageStat_Total[auto8CFF0CFC_var].lv_unitType == lv_sourceType) || (lib74A68E34_gv_wM_DamageStat_Total[auto8CFF0CFC_var].lv_unitType == null))) {
+            lib74A68E34_gv_wM_DamageStat_Total[auto8CFF0CFC_var].lv_unitType = lv_sourceType;
+            lib74A68E34_gv_wM_DamageStat_Total[auto8CFF0CFC_var].lv_damage += EventUnitDamageAmount();
+            lv_totalModified = true;
+        }
+
+        if ((lv_encounterModified == false) && ((lib74A68E34_gv_wM_DamageStat_Encounter[auto8CFF0CFC_var].lv_unitType == lv_sourceType) || (lib74A68E34_gv_wM_DamageStat_Encounter[auto8CFF0CFC_var].lv_unitType == null))) {
+            lib74A68E34_gv_wM_DamageStat_Encounter[auto8CFF0CFC_var].lv_unitType = lv_sourceType;
+            lib74A68E34_gv_wM_DamageStat_Encounter[auto8CFF0CFC_var].lv_damage += EventUnitDamageAmount();
+            lv_encounterModified = true;
+        }
+
+        if ((lv_totalModified == true) && (lv_encounterModified == true)) {
+            return true;
+        }
+
+    }
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
+void lib74A68E34_gt_WM_DamageStat_UnitTakesDamage_Init () {
+    lib74A68E34_gt_WM_DamageStat_UnitTakesDamage = TriggerCreate("lib74A68E34_gt_WM_DamageStat_UnitTakesDamage_Func");
+    TriggerAddEventUnitDamaged(lib74A68E34_gt_WM_DamageStat_UnitTakesDamage, null, c_unitDamageTypeAny, c_unitDamageEither, null);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Trigger: WM_DamageStat_EncounterTimerExpires
+//--------------------------------------------------------------------------------------------------
+bool lib74A68E34_gt_WM_DamageStat_EncounterTimerExpires_Func (bool testConds, bool runActions) {
+    // Automatic Variable Declarations
+    const int auto2D1F7E1D_ae = 25;
+    int auto2D1F7E1D_var;
+
+    // Actions
+    if (!runActions) {
+        return true;
+    }
+
+    TriggerEnable(lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic, false);
+    auto2D1F7E1D_var = 1;
+    for ( ; auto2D1F7E1D_var <= auto2D1F7E1D_ae; auto2D1F7E1D_var += 1 ) {
+        lib74A68E34_gv_wM_DamageStat_Encounter[auto2D1F7E1D_var].lv_unitType = null;
+        lib74A68E34_gv_wM_DamageStat_Encounter[auto2D1F7E1D_var].lv_damage = 0.0;
+    }
+    Kit_DamageStat_ShowHide(PlayerGroupAll(), false);
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
+void lib74A68E34_gt_WM_DamageStat_EncounterTimerExpires_Init () {
+    lib74A68E34_gt_WM_DamageStat_EncounterTimerExpires = TriggerCreate("lib74A68E34_gt_WM_DamageStat_EncounterTimerExpires_Func");
+    TriggerAddEventTimer(lib74A68E34_gt_WM_DamageStat_EncounterTimerExpires, lib74A68E34_gv_wM_DamageStat_TimerEncounter);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Trigger: WM_DamageStat_UITimerExpires
+//--------------------------------------------------------------------------------------------------
+bool lib74A68E34_gt_WM_DamageStat_UITimerExpires_Func (bool testConds, bool runActions) {
+    // Automatic Variable Declarations
+    // Actions
+    if (!runActions) {
+        return true;
+    }
+
+    Kit_DamageStat_Update(lib74A68E34_gv_wM_DamageStat_Encounter);
+    Kit_DamageStat_ShowHide(lib74A68E34_gv_damageStat_PlayerGroup, true);
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
+void lib74A68E34_gt_WM_DamageStat_UITimerExpires_Init () {
+    lib74A68E34_gt_WM_DamageStat_UITimerExpires = TriggerCreate("lib74A68E34_gt_WM_DamageStat_UITimerExpires_Func");
+    TriggerAddEventTimer(lib74A68E34_gt_WM_DamageStat_UITimerExpires, lib74A68E34_gv_wM_DamageStat_TimerUI);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Trigger: WM_DamageStat_EncounterSortPeriodic
+//--------------------------------------------------------------------------------------------------
+bool lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic_Func (bool testConds, bool runActions) {
+    // Automatic Variable Declarations
+    // Actions
+    if (!runActions) {
+        return true;
+    }
+
+    lib74A68E34_gf_WM_DamageStat_SortEncounter();
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
+void lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic_Init () {
+    lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic = TriggerCreate("lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic_Func");
+    TriggerEnable(lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic, false);
+    TriggerAddEventTimePeriodic(lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic, 1.0, c_timeGame);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -13933,6 +14251,11 @@ void lib74A68E34_InitTriggers () {
     lib74A68E34_gt_CDText_Delayed_Init();
     lib74A68E34_gt_CDTextCommand_Init();
     lib74A68E34_gt_AllyResourcesCommand_Init();
+    lib74A68E34_gt_DamageStatCommand_Init();
+    lib74A68E34_gt_WM_DamageStat_UnitTakesDamage_Init();
+    lib74A68E34_gt_WM_DamageStat_EncounterTimerExpires_Init();
+    lib74A68E34_gt_WM_DamageStat_UITimerExpires_Init();
+    lib74A68E34_gt_WM_DamageStat_EncounterSortPeriodic_Init();
     lib74A68E34_gt_ScoreReplaceCallback_Init();
     lib74A68E34_gt_ScoreFinalButtonClicked_Init();
     lib74A68E34_gt_LogDisableOriginal_Init();
