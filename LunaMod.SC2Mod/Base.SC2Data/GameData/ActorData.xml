@@ -93,6 +93,38 @@
     <CActorUnit id="CivilianFemale">
         <On Terms="UnitBirth.MutatorCandyCivilianFemale" Send="Create"/>
     </CActorUnit>
+    <CActorForceSphere id="UltraliskBurrowChargeForce">
+        <On Terms="Effect.BurrowChargeTargetSearch.Start; At Target" Send="Create"/>
+        <On Terms="Effect.UltraliskStetmannBurrowChargeTargetSearch.Start; At Target" Send="Create"/>
+        <On Terms="Effect.DehakaUltraliskCrashingChargeTargetSearch.Start; At Target" Send="Create"/>
+        <On Terms="ActorCreation" Send="Create UltraliskBurrowChargeSpawningForceUp"/>
+        <HostSiteOps Ops="SOpShadow SOpRandomPointInCircleDot25"/>
+        <Duration value="0.300000"/>
+        <Magnitude value="16.000000,4.000000"/>
+        <Radius value="3.000000,0.400000"/>
+    </CActorForceSphere>
+    <CActorForceSphere id="UltraliskBurrowChargeForceUp">
+        <HostSiteOps Ops="SOpShadow SOpRotVariancerUp35"/>
+        <Field value="Directional"/>
+        <Duration value="0.500000"/>
+        <Magnitude value="6.000000,2.000000"/>
+        <Radius value="3.000000,0.400000"/>
+    </CActorForceSphere>
+    <CActorForceSphere id="ApocaliskBurrowChargeForce">
+        <On Terms="Effect.ApocaliskBurrowChargeTargetSearch.Start; At Caster" Send="Create"/>
+        <On Terms="ActorCreation" Send="Create ApocaliskBurrowChargeForceUp"/>
+        <HostSiteOps Ops="SOpShadow SOpRandomPointInCircleDot25"/>
+        <Duration value="0.300000"/>
+        <Magnitude value="30.000000,8.000000"/>
+        <Radius value="4.000000,0.600000"/>
+    </CActorForceSphere>
+    <CActorForceSphere id="ApocaliskBurrowChargeForceUp">
+        <HostSiteOps Ops="SOpShadow SOpRotVariancerUp35"/>
+        <Field value="Directional"/>
+        <Duration value="0.500000"/>
+        <Magnitude value="20.000000,5.000000"/>
+        <Radius value="4.000000,0.600000"/>
+    </CActorForceSphere>
     <CActorAction id="ZeratulAdeptAttack" parent="GenericAttack" effectImpact="ZeratulAdeptDamage" effectLaunch="ZeratulAdeptLM">
         <LaunchAssets Sound="Adept_AttackLaunch"/>
         <ImpactMap index="None" Model="ZeratulAdeptImpact" Sound="Adept_AttackImpact"/>
@@ -6644,6 +6676,9 @@
         <On Terms="UnitDeathCustomize; KilledByEffect DakrunSpawningTargetDamage" Send="DeathCustomize RagdollSiegeTank"/>
         <On Terms="UnitDeathCustomize; KilledByEffect AlarakStalkerForceBlastDamage" Send="DeathCustomize RagdollSiegeTank"/>
         <On Terms="UnitDeathCustomize; KilledByEffect NovaDashAttackDamage" Send="DeathCustomize RagdollMidair"/>
+        <On Terms="UnitDeathCustomize; KilledByEffect BurrowChargeTargetDamage" Send="DeathCustomize RagdollSiegeTank"/>
+        <On Terms="UnitDeathCustomize; KilledByEffect UltraliskStetmannBurrowChargeTargetDamage" Send="DeathCustomize RagdollSiegeTank"/>
+        <On Terms="UnitDeathCustomize; KilledByEffect ApocaliskBurrowChargeTargetDamage" Send="DeathCustomize RagdollSiegeTank"/>
     </CActorEventMacro>
     <CActorUnit id="QueenCoop">
         <On Terms="Behavior.SwarmLocusUnitTimedLifeExpire.On" Send="Create BurrowDownMedium"/>

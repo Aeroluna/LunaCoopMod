@@ -486,6 +486,9 @@ yeah.
 - Added `-allyresources` command to enable showing ally resources.
   - Removed `-allysupply` command.
   - Has persistence.
+- Added `-damagestats` command to enable showing damage done during fights.
+  - Made by Kit.
+  - Has persistence.
 - Added a settings button in the minimap panel. Currently allows toggling UI commands.
 
 UI customization!
@@ -1283,6 +1286,14 @@ Now P2 Kerrigan doesn't look so sad trying to kill structures.
 - Changed Ultralisk Tissue Assimilation upgrade to increase leech by 40% instead of healing a flat amount.
 
 This allows the healing to scale with damage increase or damage reduction effects.
+
+- Added visual physics force to Ultralisk's Burrow Charge ability.
+- Buffed Ultralisk's Burrow Charge ability to no longer knockback friendly massive units.
+- Buffed Ultralisk's Burrow Charge ability radius from 1.5 to 2.
+- Buffed Ultralisk's Burrow Charge ability to knockback heroic units (Still does not stun them).
+- Fixed an issue where Ultralisk's Burrow Charge ability tooltip did not mention the damage nor the heroic immunity.
+
+Always feels silly watching these things knock each other around when charging in. Radius slightly increased to match other similar abilities.
 
 - Changed P3 voice lines.
 - Changed P3 minimap icons.
@@ -2312,6 +2323,12 @@ Bunkers can do it, why not the Missile Turrets? Gives Stukov another funny form 
 
 It can be frustrating trying to get into the fight when you have a P3 Stukov ally, now you can push all their troopers aside. It also made sense that giant walking buildings could push other smaller units out of the way. This helps trying to push your bunker line up. Ranged infantry have a lower push priority so the melee infantry can push through.
 
+- Added visual physics force to Apocalisk's Burrow Charge ability.
+- Buffed Apocalisk's Burrow Charge ability radius from 2 to 3.
+- Buffed Apocalisk's Burrow Charge ability to knockback heroic units (Still does not stun them).
+
+This thing is HUGE, so let's make sure the ability radius matches it. Also added some cool physics because physics are cool and I wish more things had physics set up.
+
 - Added Infested SCV portrait.
 - Added Infested Diamondback portrait.
 - Added Infested Liberator portrait.
@@ -3066,6 +3083,8 @@ Copied from Versus.
 - Fixed an issue where Deactivated Stetellites used the wrong death model.
 - Fixed an issue where H.U.G.S. Overload shield could target invulnerable units.
 - Fixed an issue where Stetellites only respawned once with the Eminent Domain mutator.
+- Added visual physics force to Mecha Ultralisk's Vectored Burrow Charge ability.
+- Changed Mecha Ultralisk's Vectored Burrow Charge to knockback friendly non-massive units.
 
 yeah.
 

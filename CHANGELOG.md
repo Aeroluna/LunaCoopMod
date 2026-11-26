@@ -5,6 +5,22 @@
 - Added `-damagestats` command to enable showing damage done during fights.
   - Can also be toggled from the settings menu.
   - Has persistence.
+- Fixed an issue where Signifier's Fading Star buff had the wrong tooltip.
+
+yeah.
+
+- Added visual physics force to Ultralisk's Burrow Charge ability.
+- Buffed Ultralisk's Burrow Charge ability to no longer knockback friendly massive units.
+- Buffed Ultralisk's Burrow Charge ability radius from 1.5 to 2.
+- Buffed Ultralisk's Burrow Charge ability to knockback heroic units (Still does not stun them).
+- Fixed an issue where Ultralisk's Burrow Charge ability tooltip did not mention the damage nor the heroic immunity.
+- Added visual physics force to Apocalisk's Burrow Charge ability.
+- Buffed Apocalisk's Burrow Charge ability radius from 2 to 3.
+- Buffed Apocalisk's Burrow Charge ability to knockback heroic units (Still does not stun them).
+- Added visual physics force to Mecha Ultralisk's Vectored Burrow Charge ability.
+- Changed Mecha Ultralisk's Vectored Burrow Charge to knockback friendly non-massive units.
+
+Some nice QOL and visual upgrades for Burrow Charge abilities.
 
 ## 11/1/2026
 

@@ -874,6 +874,10 @@
         <SearchFlags index="ExtendByUnitRadius" value="1"/>
         <SearchFilters value="Visible;Player,Ally,Neutral,Missile,Dead,Hidden"/>
     </CValidatorLocationEnumArea>
+    <CValidatorCombine id="EnemyOrNotMassive">
+        <CombineArray value="TargetIsEnemyOrNeutral"/>
+        <CombineArray value="NotMassive"/>
+    </CValidatorCombine>
     <CValidatorLocationEnumArea id="BlackOpsAirstrikeMinimum4EnemyTargets">
         <ResultFailed value="CantFindEnoughTargets"/>
         <AreaArray>
