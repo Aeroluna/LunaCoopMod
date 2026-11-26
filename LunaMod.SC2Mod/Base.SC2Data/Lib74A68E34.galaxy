@@ -431,7 +431,7 @@ void lib74A68E34_gf_ProductionPanelToggle (int lp_player) {
             }
         }
         else {
-            DialogControlHookupStandard(c_triggerControlTypePanel, "UIContainer/ConsoleUIContainer/PlayerData/ProductionPanelWrapper");
+            DialogControlHookupStandard(c_triggerControlTypePanel, "UIContainer/ConsoleUIContainer/ProductionPanels");
             if ((PlayerGroupHasPlayer(lib74A68E34_gv_productionPanel_PlayerGroup, lp_player) == false)) {
                 PlayerGroupAdd(lib74A68E34_gv_productionPanel_PlayerGroup, lp_player);
                 DialogControlSendAnimationEvent(DialogControlLastCreated(), PlayerGroupSingle(lp_player), "ProductionPanel_On");
@@ -5748,7 +5748,7 @@ bool lib74A68E34_gt_ProductionPanel_Delayed_Func (bool testConds, bool runAction
     while (!((GameGetMissionTime() >= 5.0))) {
         Wait(0.5, c_timeGame);
     }
-    DialogControlHookupStandard(c_triggerControlTypePanel, "UIContainer/ConsoleUIContainer/PlayerData/ProductionPanelWrapper");
+    DialogControlHookupStandard(c_triggerControlTypePanel, "UIContainer/ConsoleUIContainer/ProductionPanels");
     DialogControlSendAnimationEvent(DialogControlLastCreated(), lib74A68E34_gv_productionPanel_PlayerGroup, "ProductionPanel_On");
     return true;
 }

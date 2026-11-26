@@ -2,12 +2,17 @@
 
 ## 11/26/2026
 
+- Fixed an issue where Signifier's Fading Star buff had the wrong tooltip.
+- Fixed an issue where Phantom Drive upgrade had the wrong tooltip name.
+
+yeah.
+
 - Added `-damagestats` command to enable showing damage done during fights.
   - Can also be toggled from the settings menu.
   - Has persistence.
-- Fixed an issue where Signifier's Fading Star buff had the wrong tooltip.
+- Changed the production panel from `-production` to additionally track your ally's production.
 
-yeah.
+If you aren't using custom ui settings, you really should try them.
 
 - Added visual physics force to Ultralisk's Burrow Charge ability.
 - Buffed Ultralisk's Burrow Charge ability to no longer knockback friendly massive units.
